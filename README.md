@@ -58,8 +58,8 @@ r_t = 𝟙[TTC_t ≤ 3 s],  γ_r = 1,  B = 0.25,  w_B = 10
 ### 3. 학습 순서
 
 1. **AdaDrive 재현 (L2):** LS-Qformer, Connector-W, LLM(TinyLLaMA + LoRA), 플래너를 함께 학습합니다. 손실은 ℒ_fast + ℒ_llm + ℒ_fuse + ℒ_ada 입니다.
-2. **위험 LoRA (D1)
-3. **위험 게이트 (G3)
+2. 위험 LoRA (D1)
+3. 위험 게이트 (G3)
 
 ### 4. 주행: 이중 게이트 (navdual)
 
