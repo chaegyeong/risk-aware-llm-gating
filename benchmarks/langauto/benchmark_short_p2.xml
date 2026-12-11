@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes><route id="13" town="Town02">
+    <waypoint pitch="0.0" roll="0.0" x="64.47" y="307.51" yaw="0.0" z="0.0" />
+    <waypoint pitch="0.0" roll="0.0" x="155.07" y="236.55" yaw="180.000374" z="0.0" />
+  <weather cloudiness="5.0" fog_density="60.0" fog_distance="0.75" fog_falloff="0.1" id="ClearNight" precipitation="0.0" precipitation_deposits="0.0" sun_altitude_angle="-90.0" sun_azimuth_angle="-1.0" wetness="0.0" wind_intensity="10.0" /></route>
+  <route id="38" town="Town04">
+    <waypoint pitch="0.0" roll="0.0" x="11.03" y="-129.64" yaw="270.000374" z="0.0" />
+    <waypoint pitch="0.0" roll="0.0" x="242.87" y="-371.60" yaw="0.0" z="0.0" />
+  <weather cloudiness="5.0" fog_density="3.0" fog_distance="0.75" fog_falloff="0.1" id="WetNoon" precipitation="0.0" precipitation_deposits="50.0" sun_altitude_angle="45.0" sun_azimuth_angle="-1.0" wetness="0.0" wind_intensity="10.0" /></route>
+  <route id="60" town="Town06">
+    <waypoint pitch="0.0" roll="0.0" x="7.03" y="175.32" yaw="270.0" z="0.0" />
+    <waypoint pitch="0.0" roll="0.0" x="347.10" y="48.54" yaw="0.0" z="0.0" />
+  <weather cloudiness="60.0" fog_density="3.0" fog_distance="0.75" fog_falloff="0.1" id="MidRainyNoon" precipitation="60.0" precipitation_deposits="60.0" sun_altitude_angle="45.0" sun_azimuth_angle="-1.0" wetness="0.0" wind_intensity="60.0" /></route>
+  <route id="85" town="Town10HD">
+    <waypoint pitch="0.0" roll="0.0" x="44.20" y="70.06" yaw="0.0" z="0.0" />
+    <waypoint pitch="0.0" roll="0.0" x="30.27" y="134.53" yaw="180.000374" z="0.0" />
+   <weather cloudiness="5.0" fog_density="3.0" fog_distance="0.75" fog_falloff="0.1" id="WetNoon" precipitation="0.0" precipitation_deposits="50.0" sun_altitude_angle="45.0" sun_azimuth_angle="-1.0" wetness="0.0" wind_intensity="10.0" /></route>
+  </routes>

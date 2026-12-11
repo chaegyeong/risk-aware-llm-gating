@@ -1,0 +1,64 @@
+# AdaDrive v2 — 논문(ICCV 2025) 서술에 맞춘 설정. [논문] = 본문 명시, [LMDrive] = LMDrive 공개 설정, [가정] = 우리 선택
+paths:
+  data_root: ${DATA_ROOT}
+  runs_root: ${RUNS_ROOT}
+  encoder_ckpt: ${VLMGATE_ROOT}/ckpt/vision-encoder-r50/vision-encoder-r50.pth.tar   # [논문] LMDrive 사전학습 인코더, 고정
+  llm_name: TinyLlama/TinyLlama-1.1B-Chat-v1.0                                       # [논문] TinyLLaMA 1.1B
+
+data:
+  sample_interval: 2        # [LMDrive] 10 Hz → 5 Hz
+  seq_len: 20               # [가정] 학습 시퀀스 길이(4 s). LS-Qformer 메모리 전파 + PMF 가 실제로 일어나도록 buffer_k 보다 길게
+  train_stride: 4           # [가정] 시퀀스 끝 간격(샘플 프레임). 전체 데이터에서 epoch 크기 조절
+  feat_tokens: 106
+  feat_dim: 256
+  window_k: 20              # (데이터 로더 호환용, seq_len 으로 덮어씀)
+
+model:
+  qformer_dim: 256
+  n_query: 20               # [논문] learnable 20
+  n_memory: 20              # [논문] memory 20, f' = [Q^l ; Q^m] (Eq.10)
+  qformer_layers: 2         # [가정]
+  qformer_heads: 8          # [가정]
+  qformer_text: false       # [논문 모호] Eq.9·10 의 I_T. 저자 확인 전까지 false/true 둘 다 실험
+  buffer_k: 10              # [논문] 버퍼 용량 k=10
+  pmf: true                 # [논문] PMF (Eq.11). false = FIFO (Fig.5a 비교)
+  llm_frames: 4             # [가정] 시퀀스 마지막 4 프레임에서만 LLM·손실 계산 (비용 제한)
+  planner: transformer      # [논문] 4층 Transformer, 약 3M
+  planner_layers: 4
+  planner_heads: 8
+  planner_ff: 512           # [가정] 3M 에 맞춘 값 (d256·ff512·4층 ≈ 3.1M)
+  n_waypoints: 5            # [LMDrive]
+  llm_lora: true            # [논문 미명시] lr 1e-5 는 전체 파인튜닝 관례 → false 도 실험 (grad_ckpt 필요)
+  lora_r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  llm_dtype: bfloat16
+  grad_ckpt: true
+
+gate:
+  margin_d: 0.3             # [논문] d = 0.3
+  l1_reduction: mean        # [논문 미명시] mean / sum. sum 이면 d=0.3 이 우리 mean 기준 0.03 에 해당
+  gumbel_tau: 1.0           # [가정]
+  gumbel_tau_min: 0.5
+  gumbel_anneal_steps: 3000
+  lambda_ada: 1.0           # [가정]
+  loss_weights: {fast: 1.0, llm: 1.0, fuse: 1.0}   # [가정] 논문은 세 궤적 손실 + L_ada, 가중치 미명시
+
+train:
+  batch_size: 4             # [LMDrive] GPU 당 4, world 8
+  epochs: 15                # [논문]
+  warmup_steps: 1000        # [LMDrive 2000 / 우리 데이터 규모에 맞춤]
+  gate_warmup_epochs: 1     # [논문] "Following a warmup phase" — 길이 미명시
+  lr: 1.0e-5                # [논문]
+  lr_llm: 1.0e-5            # [논문]
+  weight_decay: 0.06        # [LMDrive]
+  grad_clip: 1.0
+  num_workers: 6
+  log_every: 50
+  save_every_epochs: 5
+  seed: 0
+
+risk:                       # [우리 확장] 위험 프레임 정의 (gate.gamma_risk > 0 일 때만 손실에 사용)
+  ttc_thr: 3.0              # TTC(보행자·차량 최소) ≤ 3 s
+  ev_pre: 10                # 사건창: 사건 프레임 기준 샘플 단위 (5 Hz → 2 s 전 ~ 3 s 후)
+  ev_post: 15

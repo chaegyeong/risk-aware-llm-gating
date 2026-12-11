@@ -1,0 +1,56 @@
+# 경로는 env.sh 의 환경변수를 ${VAR} 로 참조할 수 있다.
+paths:
+  data_root: ${DATA_ROOT}
+  runs_root: ${RUNS_ROOT}
+  encoder_ckpt: ${VLMGATE_ROOT}/ckpt/vision-encoder-r50/vision-encoder-r50.pth.tar
+  llm_name: TinyLlama/TinyLlama-1.1B-Chat-v1.0
+
+data:
+  # 청크 선정 (scripts/01_select_chunks.py)
+  n_long: 30            # long 청크 수 (≈ 8k 프레임/청크)
+  n_short: 10
+  n_heldout: 12         # held-out 타운(Town07) 청크 수 (A급 밀도 상위)
+  towns_train: [1, 2, 3, 4, 5, 6]   # 학습 타운
+  towns_heldout: [7, 10]                     # 조건1: held-out 타운 (Town07 은 A급 2,556 개뿐이라 청크 전부 받는다)
+  weathers_val: [12, 13, 20]             # LMDrive 검증 날씨
+  sample_interval: 2                     # 10 Hz → 5 Hz (LMDrive 와 동일)
+  window_k: 10                           # LLM 버퍼 길이 (AdaDrive k=10)
+  train_stride: 1                        # 학습 윈도우 간격(샘플 프레임 단위). 1 이면 모든 프레임이 윈도우 끝 (2배 비용)
+  feat_tokens: 106
+  feat_dim: 256
+
+model:
+  qformer_dim: 256
+  n_query: 20             # LS-Qformer learnable tokens
+  n_memory: 20            # LS-Qformer memory tokens (이전 프레임에서 전파)
+  qformer_layers: 2
+  qformer_heads: 8
+  planner_hidden: 256
+  n_waypoints: 5
+  llm_lora: true          # false 면 full finetune (DeepSpeed 필요, 2주 안에는 비권장)
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  llm_dtype: bfloat16     # 3090 은 bf16 지원
+
+gate:
+  margin_d: 0.3           # AdaDrive d. warmup 후 Δ 히스토그램 보고 재보정
+  gumbel_tau: 1.0
+  gumbel_tau_min: 0.5
+  gumbel_anneal_steps: 3000
+  lambda_ada: 1.0         # L_total = L_out + lambda_ada * L_ada + lambda_fast * L_fast
+  lambda_fast: 1.0
+
+train:
+  batch_size: 16          # 윈도우 단위 (윈도우 = k 프레임)
+  epochs: 8
+  warmup_steps: 300
+  lr: 2.0e-4
+  lr_llm: 5.0e-5
+  weight_decay: 0.06
+  grad_clip: 1.0
+  num_workers: 6
+  log_every: 50
+  save_every: 2000
+  seed: 0
+  gate_warmup_epochs: 1   # 이 동안 게이트 loss 없이 fast/llm planner 만 학습 → Δ 히스토그램

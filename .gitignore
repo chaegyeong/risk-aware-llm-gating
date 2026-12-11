@@ -1,0 +1,24 @@
+# 체크포인트·데이터·로그
+runs/
+data/
+logs/
+outputs/
+figs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.parquet
+*.npz
+*.npy
+
+# 개인 환경 (경로·토큰)
+env.sh
+.env
+
+# 백업·캐시
+*.bak*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
